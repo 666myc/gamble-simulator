@@ -1,0 +1,47 @@
+import random
+import matplotlib.pyplot as plt
+
+def gamble_simulator(start_money=100, bet=1, win_rate=0.45, multi=2.0, total_bets=100):
+    money = start_money
+    history = [money]
+    
+    for i in range(total_bets):
+        if money < bet:
+            print(f"第{i}次赌注后资金不足，已破产！")
+            break
+        
+        # 随机判定输赢，但胜率被精确控制在45%
+        if random.random() < win_rate:
+            money += bet * (multi - 1)  # 赢：获得本金+奖金
+        else:
+            money -= bet  # 输：扣除本金
+        
+        history.append(money)
+    
+    # 概率计算：庄家数学优势 = (0.55*1 - 0.45*1) = 0.1
+    expected_loss = total_bets * bet * 0.1
+    
+    print(f"=== 赌博模拟结果 ===")
+  
+    print(f"初始资金: {start_money}元")
+    print(f"最终资金: {money:.2f}元")
+    print(f"总亏损: {start_money - money:.2f}元")
+    print(f"理论期望亏损: {expected_loss:.2f}元")
+    print(f"破产风险: 极高（资金归零概率）")
+    
+    # 可视化显示资金必然归零的趋势
+    plt.figure(figsize=(10, 5))
+    plt.plot(history, color='red', linewidth=2)
+    plt.axhline(y=start_money, color='blue', linestyle='--', label='初始资金')
+    plt.axhline(y=0, color='black', linestyle='-', label='破产线')
+    plt.title("赌博资金变化曲线：长期必输", fontproperties='SimHei')
+    plt.xlabel("下注次数")
+    plt.ylabel("资金(元)")
+    plt.legend()
+    plt.grid(True, alpha=0.3)
+    plt.show()
+    
+    return money
+
+# 运行演示
+final_money = gamble_simulator()
